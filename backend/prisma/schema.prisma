@@ -1,0 +1,63 @@
+
+// Para criar migrate > npx prisma migrate dev
+// npx prisma generate (gerar pasta generate)
+
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role{
+  STAFF
+  ADMIN
+}
+
+model User {
+  id          Int     @id @default(autoincrement())
+  name        String
+  email       String @unique
+  password    String
+  role        Role @default(STAFF)
+
+  problems    Problem[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Categorie{
+  id          Int     @id @default(autoincrement())
+  name        String
+  
+  problems    Problem[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Problem{
+  id          Int     @id @default(autoincrement())
+  authorId    Int
+  author User @relation(fields: [authorId], references: [id])
+
+  imageUrl    String?
+
+  name        String
+  description String @db.Text
+  categorieId Int
+  categorie   Categorie @relation(fields: [categorieId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map ("problems")
+}
